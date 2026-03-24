@@ -1,62 +1,51 @@
 <!DOCTYPE html>
 <html>
 <head>
+
 <meta charset="UTF-8">
 <title>Football Hub</title>
 
 <style>
 
-*{
-margin:0;
-padding:0;
-box-sizing:border-box;
-}
-
 body{
+margin:0;
 font-family:Arial;
-background:linear-gradient(135deg,#0f172a,#020617);
+background:#0f172a;
 color:white;
 text-align:center;
 }
 
 header{
-padding:25px;
-font-size:32px;
-font-weight:bold;
 background:#020617;
-box-shadow:0 0 20px black;
+padding:20px;
+font-size:28px;
+font-weight:bold;
 }
 
 nav{
-margin-top:20px;
+display:flex;
+justify-content:center;
+gap:10px;
+margin-top:15px;
 }
 
-nav button{
-padding:12px 20px;
-margin:10px;
+button{
+padding:12px 18px;
 border:none;
 border-radius:8px;
-cursor:pointer;
 background:#22c55e;
 color:white;
-font-size:16px;
+cursor:pointer;
+font-size:15px;
 }
 
 section{
-margin-top:40px;
+display:none;
+padding:30px;
 }
 
-iframe{
-border:none;
-border-radius:10px;
-box-shadow:0 0 20px black;
-}
-
-input{
-padding:10px;
-font-size:16px;
-border-radius:6px;
-border:none;
+#home{
+display:block;
 }
 
 .match{
@@ -65,19 +54,24 @@ padding:12px;
 margin:10px auto;
 width:320px;
 border-radius:10px;
-box-shadow:0 0 10px black;
 }
 
-footer{
-margin-top:50px;
-padding:20px;
-font-size:14px;
-opacity:0.7;
+input{
+padding:10px;
+border:none;
+border-radius:6px;
+}
+
+iframe{
+border:none;
+border-radius:12px;
+box-shadow:0 0 20px black;
 }
 
 </style>
 
 </head>
+
 
 <body>
 
@@ -85,17 +79,49 @@ opacity:0.7;
 ⚽ Football Hub
 </header>
 
+
 <nav>
 
-<button onclick="showSection('game')">
-🎮 Game
-</button>
-
-<button onclick="showSection('matches')">
-📅 Matches
-</button>
+<button onclick="show('home')">Home</button>
+<button onclick="show('today')">Today's Matches</button>
+<button onclick="show('search')">Search</button>
+<button onclick="show('game')">Penalty Game</button>
 
 </nav>
+
+
+
+<section id="home">
+
+<h2>Welcome ⚽</h2>
+<p>Football matches, results and games</p>
+
+</section>
+
+
+
+<section id="today">
+
+<h2>Today's Matches</h2>
+
+<div id="todayMatches"></div>
+
+</section>
+
+
+
+<section id="search">
+
+<h2>Search Matches by Date</h2>
+
+<input type="date" id="date">
+
+<button onclick="searchMatches()">Search</button>
+
+<div id="searchResults"></div>
+
+</section>
+
 
 
 <section id="game">
@@ -107,33 +133,14 @@ opacity:0.7;
 </section>
 
 
-<section id="matches" style="display:none">
-
-<h2>Search Matches</h2>
-
-<input type="date" id="date">
-
-<button onclick="getMatches()">Search</button>
-
-<div id="matchesContainer"></div>
-
-</section>
-
-
-
-<footer>
-
-Football Hub © 2026
-
-</footer>
-
 
 <script>
 
-function showSection(id){
+function show(id){
 
-document.getElementById("game").style.display="none"
-document.getElementById("matches").style.display="none"
+document.querySelectorAll("section").forEach(s=>{
+s.style.display="none"
+})
 
 document.getElementById(id).style.display="block"
 
@@ -141,22 +148,23 @@ document.getElementById(id).style.display="block"
 
 
 
-async function getMatches(){
+async function loadToday(){
 
-let date=document.getElementById("date").value
+let today=new Date().toISOString().split("T")[0]
 
-let url="https://free-api-live-football-data.p.rapidapi.com/football-fixtures-by-date?date="+date
+let url="https://free-api-live-football-data.p.rapidapi.com/football-fixtures-by-date?date="+today
 
 let res=await fetch(url,{
 headers:{
-"x-rapidapi-key":"b2e18c5dbbmshf513293252488b2p136a9fjsn5d9a5c8ad58c",
+"x-rapidapi-key":"b2e18c5dbbmshf513293252488b2p136a9fjsn5d9a5c8ad58c
+",
 "x-rapidapi-host":"free-api-live-football-data.p.rapidapi.com"
 }
 })
 
 let data=await res.json()
 
-let container=document.getElementById("matchesContainer")
+let container=document.getElementById("todayMatches")
 
 container.innerHTML=""
 
@@ -177,6 +185,49 @@ container.appendChild(div)
 })
 
 }
+
+
+
+async function searchMatches(){
+
+let date=document.getElementById("date").value
+
+let url="https://free-api-live-football-data.p.rapidapi.com/football-fixtures-by-date?date="+date
+
+let res=await fetch(url,{
+headers:{
+"x-rapidapi-key":"b2e18c5dbbmshf513293252488b2p136a9fjsn5d9a5c8ad58c
+",
+"x-rapidapi-host":"free-api-live-football-data.p.rapidapi.com"
+}
+})
+
+let data=await res.json()
+
+let container=document.getElementById("searchResults")
+
+container.innerHTML=""
+
+data.response.forEach(match=>{
+
+let div=document.createElement("div")
+
+div.className="match"
+
+div.innerHTML=`
+<b>${match.homeTeam.name}</b> vs <b>${match.awayTeam.name}</b>
+<br>
+Score: ${match.homeScore} - ${match.awayScore}
+`
+
+container.appendChild(div)
+
+})
+
+}
+
+
+loadToday()
 
 </script>
 
